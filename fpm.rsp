@@ -1,0 +1,24 @@
+# metafor as a build step:
+#
+#   fpm @build             regenerate the reflection code, then build
+#   fpm @run -- ARGS       the same, then run fplot ARGS
+#   fpm @test              the same, then test
+#
+# metafor rewrites only the files that change. Its executable must be on the
+# PATH; see README.md. fpm goes on when metafor fails: read its messages.
+
+@build
+system metafor --quiet -o src/generated src/user
+options build --profile release
+
+@run
+system metafor --quiet -o src/generated src/user
+options run --profile release
+
+@test
+system metafor --quiet -o src/generated src/user
+options test --profile debug
+
+@install
+system metafor --quiet -o src/generated src/user
+options install --profile release

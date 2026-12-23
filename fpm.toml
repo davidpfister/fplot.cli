@@ -1,0 +1,53 @@
+name = "fplot"
+version = "0.1.0"
+description = "Command line for fplotlib: draws figures described in JSON"
+license = "MIT"
+categories = ["graphics"]
+keywords = ["plotting", "cli", "json", "reflection"]
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+module-naming = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[library]
+source-dir = "src"
+include-dir = "include"
+
+# app.inc is written with preprocessor macros.
+[preprocess]
+cpp.suffixes = ["F90", "f90"]
+cpp.macros = ["_FPM"]
+
+[dependencies]
+fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "a4a6d6bc1415fd110215155b85c75bf54b32873d" }
+metafor = { git = "https://github.com/davidpfister/metafor.f", rev = "f7820f0e95399fde2e62cb2484cbd920b40ca847" }
+
+[[executable]]
+name = "fplot"
+source-dir = "app"
+main = "main.f90"
+
+[[test]]
+name = "test_fplot"
+source-dir = "test"
+main = "test_fplot.f90"
+
+# The macros of app.inc expand to lines longer than 132 columns, which
+# gfortran accepts by itself only from version 14 on. Naming the profiles here
+# replaces the flags fpm gives them, hence the other two features. Without
+# -fno-backtrace, an argument fplotlib refuses prints a page of addresses.
+[features]
+longlines.gfortran.flags = "-ffree-line-length-none"
+optimized.gfortran.flags = "-O2 -fno-backtrace"
+checked.gfortran.flags = "-g -fcheck=bounds -fbacktrace"
+
+[profiles]
+debug = ["longlines", "checked"]
+release = ["longlines", "optimized"]
