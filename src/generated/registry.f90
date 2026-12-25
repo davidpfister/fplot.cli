@@ -5,36 +5,40 @@ submodule (metafor) registry
     implicit none
 
     interface
-        module function mf_make_fplot_model__string_t() result(d)
+        module function mf_make_fplotlib_scale__scale_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_model__string_t
-        module function mf_make_fplot_model__series_spec_t() result(d)
+        end function mf_make_fplotlib_scale__scale_t
+        module function mf_make_fplotlib_state__series_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_model__series_spec_t
-        module function mf_make_fplot_model__text_spec_t() result(d)
+        end function mf_make_fplotlib_state__series_t
+        module function mf_make_fplotlib_state__text_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_model__text_spec_t
-        module function mf_make_fplot_model__axes_spec_t() result(d)
+        end function mf_make_fplotlib_state__text_t
+        module function mf_make_fplotlib_state__textbox_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_model__axes_spec_t
-        module function mf_make_fplot_model__figure_spec_t() result(d)
+        end function mf_make_fplotlib_state__textbox_t
+        module function mf_make_fplotlib_state__contour_set_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_model__figure_spec_t
-        module function mf_make_fplot_renderer__renderer_t() result(d)
+        end function mf_make_fplotlib_state__contour_set_t
+        module function mf_make_fplotlib_state__axes_t() result(d)
             class(type_descriptor), allocatable :: d
-        end function mf_make_fplot_renderer__renderer_t
+        end function mf_make_fplotlib_state__axes_t
+        module function mf_make_fplotlib_state__figure_t() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_fplotlib_state__figure_t
     end interface
 
 contains
 
     module procedure register_types
-        allocate (table(6))
-        allocate (table(1)%d, source=mf_make_fplot_model__string_t())
-        allocate (table(2)%d, source=mf_make_fplot_model__series_spec_t())
-        allocate (table(3)%d, source=mf_make_fplot_model__text_spec_t())
-        allocate (table(4)%d, source=mf_make_fplot_model__axes_spec_t())
-        allocate (table(5)%d, source=mf_make_fplot_model__figure_spec_t())
-        allocate (table(6)%d, source=mf_make_fplot_renderer__renderer_t())
+        allocate (table(7))
+        allocate (table(1)%d, source=mf_make_fplotlib_scale__scale_t())
+        allocate (table(2)%d, source=mf_make_fplotlib_state__series_t())
+        allocate (table(3)%d, source=mf_make_fplotlib_state__text_t())
+        allocate (table(4)%d, source=mf_make_fplotlib_state__textbox_t())
+        allocate (table(5)%d, source=mf_make_fplotlib_state__contour_set_t())
+        allocate (table(6)%d, source=mf_make_fplotlib_state__axes_t())
+        allocate (table(7)%d, source=mf_make_fplotlib_state__figure_t())
     end procedure register_types
 
 end submodule registry

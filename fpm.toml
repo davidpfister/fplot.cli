@@ -1,6 +1,6 @@
 name = "fplot"
 version = "0.1.0"
-description = "Command line for fplotlib: draws figures described in JSON"
+description = "Draws fplotlib figures saved as JSON, and saves them"
 license = "MIT"
 categories = ["graphics"]
 keywords = ["plotting", "cli", "json", "reflection"]
@@ -27,7 +27,7 @@ cpp.macros = ["_FPM"]
 
 [dependencies]
 fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "a4a6d6bc1415fd110215155b85c75bf54b32873d" }
-metafor = { git = "https://github.com/davidpfister/metafor.f", rev = "f7820f0e95399fde2e62cb2484cbd920b40ca847" }
+metafor = { git = "https://github.com/davidpfister/metafor.f", rev = "60402666f0cc2f974e4ebcd5f901cb7631336dda" }
 
 [[executable]]
 name = "fplot"
@@ -38,6 +38,11 @@ main = "main.f90"
 name = "test_fplot"
 source-dir = "test"
 main = "test_fplot.f90"
+
+[[example]]
+name = "save_figure"
+source-dir = "examples"
+main = "save_figure.f90"
 
 # The macros of app.inc expand to lines longer than 132 columns, which
 # gfortran accepts by itself only from version 14 on. Naming the profiles here

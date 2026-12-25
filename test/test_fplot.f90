@@ -1,146 +1,90 @@
-!> Every kind of series drawn from its sample and back through JSON, then the
-!> errors a figure can have.
+!> Draws figures with fplotlib, saves each as JSON, loads it into a new
+!> figure, and compares the two SVG drawings byte for byte.
 program test_fplot
-    use metafor, only: binding_info, bindings
-    use json_serializer, only: to_json, from_json, set_path
-    use fplot_model, only: figure_spec_t
-    use fplot_kinds, only: kinds
-    use fplot_renderer, only: renderer_t, draw_figure
-    use fplot_samples, only: sample_figure
+    use fplotlib
+    use fplot_json
     implicit none
-
-    type(renderer_t), target :: r
-    type(figure_spec_t), target :: fig
-    type(binding_info), allocatable :: b(:)
-    character(:), allocatable :: msg
-    integer :: failed, i, j, stat
-    logical :: found
+    real(dp) :: x(40), y(40), z(6, 8), u(7, 7), v(7, 7), g(7), rgb(4, 5, 3)
+    integer :: i, j, failed
+    real(dp) :: nan
 
     failed = 0
+    nan = 0
+    nan = nan / nan
+    x = [(0.25_dp * i, i=0, 39)]
+    y = sin(x) * exp(-x / 7)
+    z = reshape([((sin(0.7_dp * i) * cos(0.5_dp * j), i=1, 6), j=1, 8)], [6, 8])
+    g = [(real(i, dp), i=-3, 3)]
+    u = spread(-g, 2, 7)
+    v = spread(g, 1, 7)
+    rgb = reshape([(i / 60.0_dp, i=1, 60)], [4, 5, 3])
 
-    ! ---- every kind -------------------------------------------------------------
-    b = bindings(r)
-    call check('a binding per kind', size(b) == size(kinds), 'their numbers differ')
-    do i = 1, size(kinds)
-        found = .false.
-        do j = 1, size(b)
-            if (b(j)%name == 'draw_' // trim(kinds(i)%name) .and. b(j)%callable) found = .true.
-        end do
-        call check('draw_' // trim(kinds(i)%name) // ' is a binding', found, 'missing')
-        call round_trip(trim(kinds(i)%name))
-    end do
+    call plot(x, y, 'o--', label='a "label" \ $x^2$', color='tab:red')
+    call plot(x, [y(:9), nan, y(11:)], label='gap')
+    call fill_between(x, y - 0.1_dp, y + 0.1_dp, alpha=0.3_dp)
+    call axhline(0.2_dp, linestyle=':')
+    call title('Line'); call xlabel('x'); call ylabel('y [°C]'); call grid(.true.); call legend()
+    call annotate('here', 1.5_dp, 0.8_dp, 4.0_dp, 0.9_dp, arrowstyle='->')
+    call same_drawing('plot')
 
-    ! ---- values -------------------------------------------------------------------
-    call read_figure('{"dpi": 1.5e2, "axes": [{"title": "\u03b1 \"q\"", "series": [{"kind": "plot",' // &
-                     ' "y": [0.1, null, -2.5e-7, 1e300, 12345.678]}]}]}')
-    call check('values read', stat == 0, msg)
-    call check('exponent', fig%dpi == 150, 'wrong value')
-    call check('unicode escape', fig%axes(1)%title == char(206) // char(177) // ' "q"', fig%axes(1)%title)
-    call check('null is a missing sample', fig%axes(1)%series(1)%y(2) /= fig%axes(1)%series(1)%y(2), 'not NaN')
-    call check('numbers written', index(to_json(fig), '[0.1, null, -2.5e-7, 1e300, 12345.678]') > 0, to_json(fig))
-    call check('unset stays unset', .not. allocated(fig%axes(1)%xlabel), 'xlabel allocated')
+    call scatter(x, y, sizes=10 + 5 * x, cvals=y, cmap='plasma'); call colorbar(label='y')
+    call same_drawing('scatter')
 
-    ! ---- --set ---------------------------------------------------------------------
-    fig = sample_figure('bar')
-    call set_path(fig, 'axes.1.title', 'a = b | #c', stat, msg)
-    call check('set a string', stat == 0 .and. fig%axes(1)%title == 'a = b | #c', msg)
-    call set_path(fig, 'axes.1.series.1.y', '[1, 2, 3, 4]', stat, msg)
-    call check('set an array', stat == 0 .and. all(fig%axes(1)%series(1)%y == [1, 2, 3, 4]), msg)
-    call set_path(fig, 'axes.1.series.1.categories.2', 'lime', stat, msg)
-    call check('set a string of a list', stat == 0 .and. fig%axes(1)%series(1)%categories(2)%s == 'lime', msg)
-    call set_path(fig, 'axes.2.title', 'x', stat, msg)
-    call refused('no such panel', 'axes: no element "2"')
-    call set_path(fig, 'axes.1.series.1.alpha', 'half', stat, msg)
-    call refused('not a number', 'axes.1.series.1.alpha')
+    call bar([character(6) :: 'one', 'two', 'three'], [1.0_dp, 3.0_dp, 2.0_dp])
+    call same_drawing('bar')
+    call bar([0.0_dp, 1.0_dp], [2.0_dp, 1.0_dp], colors=[character(8) :: 'tab:red', 'C2'], yerr=[0.1_dp, 0.2_dp], hatch='//')
+    call same_drawing('bar colors')
+    call hist(y, bins=9); call same_drawing('hist')
+    call errorbar(x, y, yerr=0.1_dp + 0 * x, capsize=3.0_dp); call same_drawing('errorbar')
+    call stem(x, y); call same_drawing('stem')
+    call pie([1.0_dp, 2.0_dp, 3.0_dp], labels=[character(5) :: 'a', 'bb', 'ccc'], explode=[0.0_dp, 0.1_dp, 0.0_dp], &
+             autopct='%1.1f%%'); call same_drawing('pie')
+    call boxplot(z); call same_drawing('boxplot')
+    call violinplot(z); call same_drawing('violinplot')
+    call imshow(z, cmap='magma'); call colorbar(); call same_drawing('imshow')
+    call imshow(rgb); call same_drawing('imshow rgb')
+    call contourf(z); call contour(z, colors='black'); call clabel(); call same_drawing('contour')
+    call pcolormesh([(real(j, dp), j=1, 8)], [(real(i, dp), i=1, 6)], z); call same_drawing('pcolormesh')
+    call hexbin(x, y, gridsize=8); call same_drawing('hexbin')
+    call quiver(reshape(u, [49]), reshape(v, [49]), reshape(v, [49]), reshape(u, [49])); call same_drawing('quiver')
+    call streamplot(g, g, u, v); call same_drawing('streamplot')
+    call polar(x, abs(y)); call same_drawing('polar')
+    call plot3d(cos(x), sin(x), x); call same_drawing('plot3d')
+    call plot_surface([(real(j, dp), j=1, 8)], [(real(i, dp), i=1, 6)], z); call same_drawing('surface')
+    call plot(x, y)
+    call table(reshape([character(4) :: '1', '20', '300', '4'], [2, 2]), col_labels=[character(4) :: 'A', 'B'])
+    call same_drawing('table')
 
-    ! ---- errors ----------------------------------------------------------------------
-    call read_figure('{"axes": [{"series": [{"kind": "plot", "colour": "red"}]}]}')
-    call refused('unknown field', 'axes.1.series.1.colour: unknown field, did you mean "color"?')
-    call read_figure('{"axes": [{"series": [{"kind": "plot", "y": [1, "2"]}]}]}')
-    call refused('string in numbers', 'axes.1.series.1.y.2: expected a number, got "2"')
-    call read_figure('{"axes": [{"series": [{"kind": "imshow", "grid": [[1, 2], [3]]}]}]}')
-    call refused('ragged grid', 'axes.1.series.1.grid.2: expected 2 numbers')
-    call read_figure('{"axes": [{"title": 5}]}')
-    call refused('number for a string', 'axes.1.title: expected a string, got 5')
-    call read_figure('{"nrows": 1.5}')
-    call refused('real for an integer', 'nrows: expected an integer')
-    call read_figure('{"axes": [' // new_line('a') // '  {"title" "x"}]}')
-    call refused('syntax', 'expected ":" at line 2, column 12')
-    call read_figure('{"dpi": 01}')
-    call refused('number syntax', 'bad number')
-    call draws('{}', 'no axes')
-    call draws('{"axes": [{"series": [{"kind": "plto", "y": [1]}]}]}', 'unknown kind')
-    call draws('{"axes": [{"series": [{"kind": "plot"}]}]}', 'needs y')
-    call draws('{"axes": [{"series": [{"kind": "bar", "y": [1], "bins": 3}]}]}', 'bins does not apply')
-    call draws('{"axes": [{"series": [{"kind": "plot", "x": [1, 2], "y": [1]}]}]}', 'x has 2 values, y has 1')
-    call draws('{"axes": [{"series": [{"kind": "axhline", "value": 1, "color": "redd"}]}]}', &
-               'axes.1.series.1: color: unknown color "redd"')
-    call draws('{"axes": [{"series": [{"kind": "pie", "y": [1, 2], "colors": ["C1", "#12"]}]}]}', 'unknown color "#12"')
-    call draws('{"axes": [{"series": [{"kind": "imshow", "grid": [[1, 2], [3, 4]], "colorbar": true},' // &
-               ' {"kind": "contour", "grid": [[1, 2], [3, 4]]}]}]}', 'axes.1.series.2: a colorbar')
-    call read_figure('{"axes": [{"series": [{"kind": "contourf", "grid": [[1, 2], [3, 4]], "colorbar": true},' // &
-                     ' {"kind": "contour", "grid": [[1, 2], [3, 4]], "color": "0.2"}]}]}')
-    call draw_figure(fig, msg)
-    call check('one-color lines over contourf', len(msg) == 0, msg)
-    call draws('{"axes": [{"twinx": true}]}', 'twinx')
-    call draws('{"ncols": 1, "nrows": 1, "axes": [{}, {}]}', 'axes.2: panel 2 is outside the 1 x 1 grid')
+    call figure(figsize=[9.0_dp, 6.0_dp], dpi=80.0_dp)
+    call subplot(2, 2, 1); call plot(x, y); call set_yscale('symlog')
+    call subplot(2, 2, 2); call plot(x, exp(x)); call set_yscale('log'); call twinx(); call plot(x, y, color='C1')
+    call subplot(2, 1, 2); call step(x, y); call xlim(1.0_dp, 5.0_dp)
+    call suptitle('Panels'); call tight_layout()
+    call same_drawing('subplots')
 
-    if (failed > 0) then
-        print '(i0,a)', failed, ' checks failed'
-        error stop 1
-    end if
-    print '(a)', 'all checks passed'
+    if (failed > 0) error stop 1
+    print '(a)', 'all figures drawn the same from JSON'
 
 contains
 
-    !> sample -> JSON -> figure -> the same JSON, and the figure can be drawn.
-    subroutine round_trip(kind)
-        character(*), intent(in) :: kind
+    subroutine same_drawing(name)
+        character(*), intent(in) :: name
         !private
-        character(:), allocatable :: text
+        character(:), allocatable :: before, msg
+        character(*), parameter :: file = 'build/test_fplot.json'
 
-        fig = sample_figure(kind)
-        text = to_json(fig)
-        call read_figure(text)
-        call check(kind // ' read back', stat == 0, msg)
-        call check(kind // ' round trip', to_json(fig) == text, 'texts differ')
-        call draw_figure(fig, msg)
-        call check(kind // ' drawn', len(msg) == 0, msg)
-    end subroutine
-
-    subroutine read_figure(text)
-        character(*), intent(in) :: text
-        !private
-        type(figure_spec_t) :: empty
-
-        fig = empty
-        call from_json(text, fig, stat, msg)
-    end subroutine
-
-    subroutine check(what, cond, why)
-        character(*), intent(in) :: what, why
-        logical, intent(in)      :: cond
-
-        if (cond) return
-        print '(a)', '[FAILED] ' // what // ': ' // why
-        failed = failed + 1
-    end subroutine
-
-    !> The last call must have failed with a message holding text.
-    subroutine refused(what, text)
-        character(*), intent(in) :: what, text
-
-        call check(what, stat /= 0 .and. index(msg, text) > 0, 'got "' // msg // '"')
-    end subroutine
-
-    !> A figure that reads but must not draw.
-    subroutine draws(json, text)
-        character(*), intent(in) :: json, text
-
-        call read_figure(json)
-        call check('reads ' // json, stat == 0, msg)
-        call draw_figure(fig, msg)
-        call check(json, index(msg, text) > 0, 'got "' // msg // '"')
+        before = render_svg()
+        call save_json(file)
+        call close(all=.true.)
+        call load_json(file, msg)
+        if (len(msg) == 0) then
+            if (render_svg() /= before) msg = 'another drawing'
+        end if
+        if (len(msg) > 0) then
+            failed = failed + 1
+            print '(a)', '[FAILED] ' // name // ': ' // msg
+        end if
+        call close(all=.true.)
     end subroutine
 
 end program

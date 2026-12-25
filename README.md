@@ -1,119 +1,66 @@
 # fplot
 
-A command line for [fplotlib](https://github.com/fortran-lang/fplotlib):
-figures described in JSON, drawn to SVG, PNG, PDF or EPS.
+Saves [fplotlib](https://github.com/fortran-lang/fplotlib) figures as JSON, and
+draws them from the command line.
+
+```fortran
+use fplotlib
+use fplot_json, only: save_json
+call plot(x, y)
+call save_json('fig.json')
+```
 
 ```sh
-fplot render examples/dashboard.json
-fplot render examples/wave.json -o wave.pdf --set axes.1.series.2.color=tab:red
-fplot new bar | fplot render - -o bar.png
+fplot fig.json fig.pdf      # or .svg, .png, .eps
+fplot fig.json clean.json   # rewrite the JSON
 ```
 
-## Commands
+There is no model of its own: the JSON is `figure_t` of `fplotlib_state`, the
+type in which fplotlib parks a figure, serialized through the reflection code
+that [metafor](https://github.com/davidpfister/metafor.f) generates from the
+source of fplotlib.
 
-| Command | Effect |
+| Path | Contents |
 |---|---|
-| `fplot render FILE [-o OUT]` | Draw a figure; the extension of `OUT` picks the format |
-| `fplot check FILE` | Check a figure, write nothing |
-| `fplot dump FILE [--all]` | Print the figure as read; `--all` shows unset fields as `null` |
-| `fplot new [KIND]` | Print a small figure to start from |
-| `fplot kinds` | List the kinds of series |
-| `fplot fields WHAT` | List the fields of `figure`, `axes`, `text` or a kind of series |
+| `app/main.f90` | The program, with `console` / `main` / `endmain` of `app.inc` |
+| `src/fplot_json.f90` | `save_json` and `load_json` |
+| `src/generated` | Written by metafor from fplotlib's source (do not edit) |
+| `src/serial` | The JSON serializer of metafor's example, extended (see `serial_reflect.f90`) |
+| `include/app.inc` | From [fortiche](https://github.com/davidpfister/fortiche), with the rewritten command-line parser |
 
-`FILE` is `-` for standard input. `render`, `check` and `dump` take
-`--set PATH=VALUE` as often as needed: names and element numbers, counted from
-1, joined by dots. Exit status: 0 done, 1 wrong arguments or figure, 2 output
-not written.
+## The JSON
 
-## A figure
+Names and values are those of `fplotlib_state.f90`. Components that have their
+default value are left out, so a figure can be written by hand:
 
 ```json
-{
-  "output": "wave.svg",
-  "axes": [
-    {
-      "title": "Decay $e^{-t}$",
-      "xlabel": "t",
-      "legend": true,
-      "series": [
-        {"kind": "plot", "x": [0, 1, 2, 3], "y": [1, 0.37, null, 0.05], "fmt": "o-", "label": "data"},
-        {"kind": "axhline", "value": 0.5, "linestyle": "--"}
-      ]
-    }
-  ]
-}
+{"ax": [{"title": "By hand", "series": [
+  {"x": [0, 1, 2], "y": [3, 1, 2]},
+  {"x": [0, 1, 2], "y": [2, null, 3], "color": "#ff7f0e", "marker": 1}
+]}]}
 ```
 
-- A field left out takes fplotlib's default.
-- `null` in a list of numbers is a missing sample: the line breaks there.
-- A misspelt field, a field its kind does not use, lists of different lengths
-  and unknown colors are errors that name the place (`axes.1.series.2.color`).
-- Members whose name starts with `_` or `$` are ignored: use them for comments.
-- A panel with `"twinx": true` draws over the previous one, with its own y axis.
+- Codes are fplotlib's integers: `"kind": 1` is `SERIES_BAR`.
+- The counts of panels, series, points, texts and contours may be left out;
+  those of ticks (`n_xticks`) may not.
+- `null` in a list of numbers is a missing sample.
+- A name that is not a component is an error.
+- A style (`style_use`) is not saved: its colors are global variables of
+  fplotlib, not part of `figure_t`.
 
 ## Build
-
-Needs [fpm](https://fpm.fortran-lang.org) 0.14 and gfortran.
 
 ```sh
 fpm build --profile release
 fpm test --profile debug
-fpm install --profile release
 ```
 
-gfortran 13 needs one of the two profiles: without it, the expanded macros of
-`app.inc` exceed its line length.
+The test draws 22 figures, saves and reloads each, and compares the SVG files
+byte for byte. gfortran 13 needs one of the two profiles.
 
-### After changing `src/user`
+The types are internal to fplotlib and can change: its version is pinned in
+`fpm.toml`. After changing it, run `fpm @generate` with a metafor of the
+same version as in `fpm.toml` on the `PATH`.
 
-The reflection code in `src/generated` must be written again. Build metafor's
-generator once, **with gfortran 14 or later** (built with gfortran 13 it writes
-empty binding names), and put it on the `PATH`:
-
-```sh
-git clone https://github.com/davidpfister/metafor.f && cd metafor.f
-fpm install --compiler gfortran-14
-```
-
-Then `fpm @build`, `fpm @run`, `fpm @test` and `fpm @install` regenerate first
-(see `fpm.rsp`). In CI, `metafor --check -o src/generated src/user` fails when
-the folder is out of date.
-
-## How it works
-
-| Path | Contents |
-|---|---|
-| `app/main.f90` | The program, written with `console` / `main` / `endmain` of `app.inc` |
-| `include/app.inc` | From [fortiche](https://github.com/davidpfister/fortiche), with its command-line parser rewritten |
-| `src/user/fplot_model.f90` | The figure as derived types: what the JSON holds |
-| `src/user/fplot_renderer.f90` | One `draw_<kind>` binding per kind, calling fplotlib |
-| `src/generated` | Reflection code written by metafor (do not edit) |
-| `src/serial` | JSON reader and writer over metafor's `fields`, `get`, `set`, `create` |
-| `src/fplot_kinds.f90` | The fields each kind needs and takes |
-
-metafor does the reading and writing of JSON, `--set`, the lists of `fplot
-fields`, and the choice of the drawing procedure: `"kind": "bar"` is
-`invoke(renderer, 'draw_bar', series)`. The components of the model are
-allocatable, and an unallocated actual argument is an absent optional argument,
-so an unset field reaches fplotlib as "not given".
-
-To add a kind: write `draw_<kind>` in `fplot_renderer`, add a line to
-`fplot_kinds` and a sample to `fplot_samples`, and run `fpm @test`.
-
-## Notes
-
-- Lists of strings are arrays of a small type, `string_t`: gfortran 13 and 14
-  mishandle character arrays behind the `class(*)` pointers metafor uses.
-- fplotlib has one colorbar per panel, and sets its label at a fixed distance:
-  long tick labels run into it.
-- fplotlib stops the program itself on some wrong values, such as an `alpha`
-  above 1; its message starts with `fplotlib:`.
-- `src/user/fplot_renderer.f90` uses two variables of `fplotlib_state` to keep
-  the colorbar right under contour lines. The dependencies are pinned in
-  `fpm.toml`; check that spot when updating fplotlib.
-
-## Licenses
-
-`include/app.inc` carries its own notice. `src/serial` derives from the
-serialization example of metafor.f (MIT, Copyright (c) 2025 davidpfister), whose
-license is in `LICENSE-metafor`.
+`src/serial` is under metafor's license, `LICENSE-metafor`; `include/app.inc`
+carries its own notice.

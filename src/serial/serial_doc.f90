@@ -1,11 +1,8 @@
-!> A small document tree: what JSON text parses to and is written from.
-!>
-!> Derived from examples/serialization of metafor.f, MIT License,
-!> Copyright (c) 2025 davidpfister.
+!> A small document tree, the common ground of the JSON and XML formats.
 !>
 !> Nodes live in one array and refer to each other by index (0: none). A node
-!> has a kind, a name (the key of an object member, '' in an array) and, for
-!> scalars, its text as written in the document.
+!> has a kind, a name (the key of an object member or the XML tag; 'item' for
+!> array elements) and, for scalars, its text as written in the document.
 module serial_doc
     implicit none
     private
@@ -24,6 +21,9 @@ module serial_doc
         integer :: count = 0
     contains
         procedure :: add
+        procedure :: drop_last
+        procedure :: kid
+        procedure :: kid_named
     end type
 
 contains
@@ -37,9 +37,9 @@ contains
         type(dnode_t), allocatable :: tmp(:)
         integer :: k
 
-        if (.not. allocated(doc%n)) allocate (doc%n(64))
+        if (.not. allocated(doc%n)) allocate(doc%n(64))
         if (doc%count == size(doc%n)) then
-            allocate (tmp(2 * size(doc%n)))
+            allocate(tmp(2 * size(doc%n)))
             do k = 1, doc%count
                 tmp(k)%kind = doc%n(k)%kind
                 tmp(k)%first = doc%n(k)%first
@@ -65,6 +65,47 @@ contains
             doc%n(parent)%last = id
             doc%n(parent)%nkids = doc%n(parent)%nkids + 1
         end if
+    end function
+
+    !> Takes the last child away from node id; last is the one before it.
+    subroutine drop_last(doc, id, last)
+        class(doc_t), intent(inout) :: doc
+        integer, intent(in)         :: id, last
+
+        if (last == 0) then
+            doc%n(id)%first = 0
+        else
+            doc%n(last)%next = 0
+        end if
+        doc%n(id)%last = last
+        doc%n(id)%nkids = doc%n(id)%nkids - 1
+    end subroutine
+
+    !> The k-th child of a node (from 1), 0 when there are fewer.
+    integer function kid(doc, id, k) result(c)
+        class(doc_t), intent(in) :: doc
+        integer, intent(in)      :: id, k
+        !private
+        integer :: j
+
+        c = doc%n(id)%first
+        do j = 2, k
+            if (c == 0) return
+            c = doc%n(c)%next
+        end do
+    end function
+
+    !> The first child of a node with the given name, 0 when there is none.
+    integer function kid_named(doc, id, name) result(c)
+        class(doc_t), intent(in) :: doc
+        integer, intent(in)      :: id
+        character(*), intent(in) :: name
+
+        c = doc%n(id)%first
+        do while (c /= 0)
+            if (doc%n(c)%name == name) return
+            c = doc%n(c)%next
+        end do
     end function
 
 end module
