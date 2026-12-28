@@ -42,7 +42,7 @@ module fplot_style
     implicit none; private
 
     public :: get_style, &
-              set_style
+            set_style
 
     !> A style of fplotlib. The default values are those with which fplotlib starts.
     !!

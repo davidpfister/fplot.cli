@@ -8,7 +8,7 @@ program save_figure
     real(dp) :: x(61)
     integer :: i
 
-    x = [(0.1_dp*i, i=0, 60)]
+    x = [(0.1_dp * i, i = 0, 60)]
     call plot(x, sin(x), label='$\sin x$')
     call plot(x, cos(x), '--', label='$\cos x$')
     call title('Two waves')

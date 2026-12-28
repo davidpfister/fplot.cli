@@ -45,7 +45,7 @@ module fplot_json
     implicit none; private
 
     public :: save_json, &
-              load_json
+            load_json
 
 contains
 
@@ -59,8 +59,8 @@ contains
     !!
     !! @ingroup group_json
     subroutine save_json(filepath, errmsg)
-        character(*), intent(in)                          :: filepath
-        character(:), allocatable, intent(out), optional  :: errmsg
+        character(*), intent(in)                         :: filepath
+        character(:), allocatable, intent(out), optional :: errmsg
         !private
         type(styled_figure_t), target :: fig
         character(256) :: message
@@ -97,8 +97,8 @@ contains
     !!
     !! @ingroup group_json
     subroutine load_json(filepath, errmsg)
-        character(*), intent(in)                :: filepath
-        character(:), allocatable, intent(out)  :: errmsg
+        character(*), intent(in)               :: filepath
+        character(:), allocatable, intent(out) :: errmsg
         !private
         type(styled_figure_t), target :: fig
         character(:), allocatable :: text
@@ -109,7 +109,7 @@ contains
             errmsg = 'cannot open the file'
             return
         end if
-        inquire(unit=unit, size=length)
+        inquire(unit = unit, size=length)
         allocate(character(length) :: text)
         read(unit) text
         close(unit)
@@ -171,9 +171,9 @@ contains
     !> Checks that the arrays of the series have an element for each point: fplotlib reads them
     !! without looking at their size.
     subroutine check_axes(ax, num, errmsg)
-        type(axes_t), intent(in)                    :: ax
-        integer, intent(in)                         :: num
-        character(:), allocatable, intent(inout)    :: errmsg
+        type(axes_t), intent(in)                 :: ax
+        integer, intent(in)                      :: num
+        character(:), allocatable, intent(inout) :: errmsg
         !private
         character(64) :: position
         integer :: i
@@ -183,14 +183,14 @@ contains
             call check_series(ax%series(i), errmsg)
             if (len(errmsg) == 0) cycle
             write(position, '("series ",I0," of axes ",I0,": ")') i, num
-            errmsg = trim(position)//' '//errmsg
+            errmsg = trim(position) // ' ' // errmsg
             return
         end do
     end subroutine
 
     subroutine check_series(s, errmsg)
-        type(series_t), intent(in)                  :: s
-        character(:), allocatable, intent(inout)    :: errmsg
+        type(series_t), intent(in)               :: s
+        character(:), allocatable, intent(inout) :: errmsg
         !private
         integer :: n
 
@@ -239,20 +239,20 @@ contains
 
     !> Sets `errmsg`, unless there is an error already, if an array is shorter than `expected`.
     subroutine check_size(name, actual, expected, required, errmsg)
-        character(*), intent(in)                    :: name
-        integer, intent(in)                         :: actual, expected
-        logical, intent(in)                         :: required
-        character(:), allocatable, intent(inout)    :: errmsg
+        character(*), intent(in)                 :: name
+        integer, intent(in)                      :: actual, expected
+        logical, intent(in)                      :: required
+        character(:), allocatable, intent(inout) :: errmsg
         !private
         character(64) :: sizes
 
         if (len(errmsg) > 0 .or. max(actual, 0) >= expected) return
         if (actual < 0) then
-            if (required) errmsg = '"'//name//'" is missing'
+            if (required) errmsg = '"' // name // '" is missing'
             return
         end if
         write(sizes, '(I0," elements instead of ",I0)') actual, expected
-        errmsg = '"'//name//'" has '//trim(sizes)
+        errmsg = '"' // name // '" has ' // trim(sizes)
     end subroutine
 
 end module

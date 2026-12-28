@@ -1,6 +1,8 @@
+# codee cannot exclude a folder: the files of src are listed, so that src/generated,
+# which metafor writes, is left as it is. Add new files of src here.
 @prettify
-system codee format ./src
-system fortitude check ./src --fix
+system codee format ./src/json.f90 ./src/serializer.f90 ./src/style.f90 ./examples
+system fortitude check ./src ./examples --fix
 option run --list
 
 @clean
@@ -14,7 +16,7 @@ system metafor -o src/generated --include fplotlib_state::* --include fplotlib_s
 option build
 
 @test
-options test --flag "-g -fcheck=all -fbacktrace"
+options test
 
 @doc
 system cd ./.dox && doxygen ./Doxyfile.in

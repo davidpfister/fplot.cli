@@ -63,12 +63,12 @@ module fplot_serializer
     implicit none; private
 
     public :: to_json, &
-              from_json
+            from_json
 
     !! @cond
     integer, parameter      :: SKIPPED = FIELD_POINTER + FIELD_POLYMORPHIC + FIELD_PROCEDURE
     character(*), parameter :: LF = new_line('a')
-    character(*), parameter :: BLANKS = ' '//achar(9)//achar(10)//achar(13)
+    character(*), parameter :: BLANKS = ' ' // achar(9) // achar(10) // achar(13)
 
     !> Text that grows by doubling, so that appending does not copy it each time.
     type :: writer
@@ -103,13 +103,13 @@ contains
     !!
     !! @ingroup group_serializer
     function to_json(obj) result(res)
-        class(*), intent(in), target    :: obj
-        character(:), allocatable       :: res
+        class(*), intent(in), target :: obj
+        character(:), allocatable    :: res
         !private
         type(writer) :: out
 
         call write_item(out, obj, 0, .false.)
-        res = out%text(:out%length)//LF
+        res = out%text(:out%length) // LF
     end function
 
     !> Sets the components of an object from a JSON text.
@@ -125,9 +125,9 @@ contains
     !!
     !! @ingroup group_serializer
     subroutine from_json(text, obj, errmsg)
-        character(*), intent(in)                :: text
-        class(*), intent(inout), target         :: obj
-        character(:), allocatable, intent(out)  :: errmsg
+        character(*), intent(in)               :: text
+        class(*), intent(inout), target        :: obj
+        character(:), allocatable, intent(out) :: errmsg
         !private
         type(reader) :: in
 
@@ -142,12 +142,12 @@ contains
 
     !> Writes an object, one member per line, without those that have their default value.
     recursive subroutine write_object(out, obj, indent)
-        type(writer), intent(inout)     :: out
-        class(*), intent(in), target    :: obj
-        integer, intent(in)             :: indent
+        type(writer), intent(inout)  :: out
+        class(*), intent(in), target :: obj
+        integer, intent(in)          :: indent
         !private
-        type(field_info), allocatable   :: f(:)
-        class(*), allocatable, target   :: default
+        type(field_info), allocatable :: f(:)
+        class(*), allocatable, target :: default
         integer :: i, before, stat
 
         f = fields(obj)
@@ -157,17 +157,17 @@ contains
         do i = 1, size(f)
             call write_member(out, obj, f(i), default, indent + 2, out%length > before)
         end do
-        if (out%length > before) call out%append(LF//repeat(' ', indent))
+        if (out%length > before) call out%append(LF // repeat(' ', indent))
         call out%append('}')
     end subroutine
 
     !> Writes a component, unless it is undefined or written the same as its default value.
     recursive subroutine write_member(out, obj, f, default, indent, comma)
-        type(writer), intent(inout)     :: out
-        class(*), intent(in), target    :: obj, default
-        type(field_info), intent(in)    :: f
-        integer, intent(in)             :: indent
-        logical, intent(in)             :: comma
+        type(writer), intent(inout)  :: out
+        class(*), intent(in), target :: obj, default
+        type(field_info), intent(in) :: f
+        integer, intent(in)          :: indent
+        logical, intent(in)          :: comma
         !private
         type(value_t) :: value
         type(writer) :: text, other
@@ -189,15 +189,15 @@ contains
         if (text%text(:text%length) == other%text(:other%length)) return
 
         if (comma) call out%append(',')
-        call out%append(LF//repeat(' ', indent)//quote(f%name)//': '//text%text(:text%length))
+        call out%append(LF // repeat(' ', indent) // quote(f%name) // ': ' // text%text(:text%length))
     end subroutine
 
     recursive subroutine write_value(out, obj, f, indent, fixed)
-        type(writer), intent(inout)     :: out
-        class(*), intent(in), target    :: obj
-        type(field_info), intent(in)    :: f
-        integer, intent(in)             :: indent
-        logical, intent(in)             :: fixed
+        type(writer), intent(inout)  :: out
+        class(*), intent(in), target :: obj
+        type(field_info), intent(in) :: f
+        integer, intent(in)          :: indent
+        logical, intent(in)          :: fixed
         !private
         type(value_t) :: value
         integer, allocatable :: first(:), last(:)
@@ -234,25 +234,25 @@ contains
         do i = first(level), last(level)
             if (i > first(level)) call out%append(',')
             if (level < value%rank) then
-                call out%append(LF//repeat(' ', indent + 2))
+                call out%append(LF // repeat(' ', indent + 2))
                 call write_array(out, value, first, last, [at, i], indent + 2)
             else
                 item => value%at([at, i])
                 inline = .not. is_registered(item)
-                if (.not. inline) call out%append(LF//repeat(' ', indent + 2))
+                if (.not. inline) call out%append(LF // repeat(' ', indent + 2))
                 if (inline .and. i > first(level)) call out%append(' ')
                 call write_item(out, item, indent + 2, .true.)
             end if
         end do
-        if (.not. inline .and. last(level) >= first(level)) call out%append(LF//repeat(' ', indent))
+        if (.not. inline .and. last(level) >= first(level)) call out%append(LF // repeat(' ', indent))
         call out%append(']')
     end subroutine
 
     recursive subroutine write_item(out, item, indent, fixed)
-        type(writer), intent(inout)     :: out
-        class(*), intent(in), target    :: item
-        integer, intent(in)             :: indent
-        logical, intent(in)             :: fixed
+        type(writer), intent(inout)  :: out
+        class(*), intent(in), target :: item
+        integer, intent(in)          :: indent
+        logical, intent(in)          :: fixed
 
         select type (item)
         type is (integer)
@@ -292,8 +292,8 @@ contains
     end function
 
     function integer_text(x) result(res)
-        integer(int64), intent(in)  :: x
-        character(:), allocatable   :: res
+        integer(int64), intent(in) :: x
+        character(:), allocatable  :: res
         !private
         character(20) :: buffer
 
@@ -303,8 +303,8 @@ contains
 
     !> The shortest text that reads back as x; `null` if x is not finite.
     function real_text(x) result(res)
-        real(real64), intent(in)    :: x
-        character(:), allocatable   :: res
+        real(real64), intent(in)  :: x
+        character(:), allocatable :: res
         !private
         character(32) :: buffer
         character(8) :: format
@@ -314,7 +314,7 @@ contains
         if (.not. ieee_is_finite(x)) then
             res = 'null'
         else if (abs(x) < 1e15_real64 .and. x == anint(x)) then
-            res = integer_text(int(x, int64))//'.0'
+            res = integer_text(int(x, int64)) // '.0'
         else
             do digits = 1, 17
                 write(format, '("(G0.",I0,")")') digits
@@ -324,14 +324,14 @@ contains
             end do
             res = trim(buffer)
             ! JSON needs a digit before the point
-            if (index(res, '.') == 1) res = '0'//res
-            if (index(res, '-.') == 1) res = '-0'//res(2:)
+            if (index(res, '.') == 1) res = '0' // res
+            if (index(res, '-.') == 1) res = '-0' // res(2:)
         end if
     end function
 
     function quote(text) result(res)
-        character(*), intent(in)    :: text
-        character(:), allocatable   :: res
+        character(*), intent(in)  :: text
+        character(:), allocatable :: res
         !private
         character(6) :: buffer
         integer :: i
@@ -340,15 +340,15 @@ contains
         do i = 1, len(text)
             select case (iachar(text(i:i)))
             case (34, 92)
-                res = res//achar(92)//text(i:i)
+                res = res // achar(92) // text(i:i)
             case (0:31)
                 write(buffer, '(A,"u",Z4.4)') achar(92), iachar(text(i:i))
-                res = res//buffer
+                res = res // buffer
             case default
-                res = res//text(i:i)
+                res = res // text(i:i)
             end select
         end do
-        res = res//'"'
+        res = res // '"'
     end function
 
     ! Reading
@@ -357,8 +357,8 @@ contains
         type(reader), intent(inout)     :: in
         class(*), intent(inout), target :: obj
         !private
-        type(field_info), allocatable   :: f(:)
-        character(:), allocatable       :: name
+        type(field_info), allocatable :: f(:)
+        character(:), allocatable :: name
         integer :: i
 
         if (.not. is_registered(obj)) call in%fail('type not reflected')
@@ -372,7 +372,7 @@ contains
             do i = 1, size(f)
                 if (f(i)%name == name) exit
             end do
-            if (i > size(f)) call in%fail(type_name(obj)//' has no component "'//name//'"')
+            if (i > size(f)) call in%fail(type_name(obj) // ' has no component "' // name // '"')
             call in%expect(':')
             if (in%failed()) return
             call read_member(in, obj, f(i))
@@ -388,9 +388,9 @@ contains
         class(*), intent(inout), target :: obj
         type(field_info), intent(in)    :: f
         !private
-        type(value_t)                   :: value
-        character(:), allocatable       :: text
-        integer, allocatable            :: first(:), last(:)
+        type(value_t) :: value
+        character(:), allocatable :: text
+        integer, allocatable :: first(:), last(:)
         integer :: stat
 
         if (in%accept('null')) return
@@ -401,16 +401,16 @@ contains
             if (iand(f%flags, FIELD_ALLOCATABLE) == 0) then
                 select type (old => value%scalar)
                 type is (character(*))
-                    if (len(text) > len(old)) call in%fail('more than '//integer_text(len(old, int64))//' characters')
+                    if (len(text) > len(old)) call in%fail('more than ' // integer_text(len(old, int64)) // ' characters')
                 end select
             end if
             if (.not. in%failed()) call set(obj, f%name, text, stat)
         else
             if (iand(f%flags, FIELD_ALLOCATABLE) /= 0 .and. (f%rank > 0 .or. .not. value%defined)) &
-                call allocate_member(obj, f, get_shape(in, f%rank), stat)
+                    call allocate_member(obj, f, get_shape(in, f%rank), stat)
             value = get(obj, f%name)
             if (.not. value%defined) then
-                call in%fail('cannot set '//f%name)
+                call in%fail('cannot set ' // f%name)
             else if (f%rank == 0) then
                 call read_item(in, value%scalar)
             else
@@ -418,7 +418,7 @@ contains
                 call read_array(in, value, first, last, [integer ::])
             end if
         end if
-        if (stat /= META_OK) call in%fail('cannot set '//f%name)
+        if (stat /= META_OK) call in%fail('cannot set ' // f%name)
     end subroutine
 
     !> Reads the elements whose first subscripts are `at`, as @ref write_array writes them.
@@ -437,7 +437,7 @@ contains
             do while (.not. in%failed())
                 i = i + 1
                 if (i > last(level)) then
-                    call in%fail('more than '//integer_text(int(last(level) - first(level) + 1, int64))//' elements')
+                    call in%fail('more than ' // integer_text(int(last(level) - first(level) + 1, int64)) // ' elements')
                 else if (level < value%rank) then
                     call read_array(in, value, first, last, [at, i])
                 else
@@ -484,7 +484,7 @@ contains
             end if
         type is (character(*))
             call read_string(in, text)
-            if (len(text) > len(item)) call in%fail('more than '//integer_text(len(item, int64))//' characters')
+            if (len(text) > len(item)) call in%fail('more than ' // integer_text(len(item, int64)) // ' characters')
             item = text
         class default
             call read_object(in, item)
@@ -508,8 +508,8 @@ contains
 
     !> The characters of a number, up to the next one that cannot be part of it.
     subroutine read_number(in, text)
-        type(reader), intent(inout)             :: in
-        character(:), allocatable, intent(out)  :: text
+        type(reader), intent(inout)            :: in
+        character(:), allocatable, intent(out) :: text
         !private
         integer :: i, length
 
@@ -526,8 +526,8 @@ contains
     end subroutine
 
     subroutine read_string(in, text)
-        type(reader), intent(inout)             :: in
-        character(:), allocatable, intent(out)  :: text
+        type(reader), intent(inout)            :: in
+        character(:), allocatable, intent(out) :: text
         !private
         character :: c
         integer :: code, low, i, stat
@@ -564,37 +564,37 @@ contains
                     i = i + 5
                     ! Beyond U+FFFF, a character is written as two codes
                     if (code >= 55296 .and. code < 56320 .and. i + 5 <= len(in%text)) then
-                        if (in%text(i:i + 1) == achar(92)//'u') then
+                        if (in%text(i:i + 1) == achar(92) // 'u') then
                             read(in%text(i + 2:i + 5), '(Z4)', iostat=stat) low
                             if (stat /= 0) exit
                             if (low >= 56320 .and. low < 57344) then
-                                code = 65536 + 1024*(code - 55296) + low - 56320
+                                code = 65536 + 1024 * (code - 55296) + low - 56320
                                 i = i + 6
                             end if
                         end if
                     end if
-                    text = text//utf8(code)
+                    text = text // utf8(code)
                     cycle
                 end select
             end if
-            text = text//c
+            text = text // c
             i = i + 1
         end do
         call in%fail('string without an end')
     end subroutine
 
     function utf8(code) result(res)
-        integer, intent(in)         :: code
-        character(:), allocatable   :: res
+        integer, intent(in)       :: code
+        character(:), allocatable :: res
 
         if (code < 128) then
             res = achar(code)
         else if (code < 2048) then
-            res = char(192 + code/64)//char(128 + mod(code, 64))
+            res = char(192 + code / 64) // char(128 + mod(code, 64))
         else if (code < 65536) then
-            res = char(224 + code/4096)//char(128 + mod(code/64, 64))//char(128 + mod(code, 64))
+            res = char(224 + code / 4096) // char(128 + mod(code / 64, 64)) // char(128 + mod(code, 64))
         else
-            res = char(240 + code/262144)//char(128 + mod(code/4096, 64))//char(128 + mod(code/64, 64))// &
+            res = char(240 + code / 262144) // char(128 + mod(code / 4096, 64)) // char(128 + mod(code / 64, 64)) // &
                     char(128 + mod(code, 64))
         end if
     end function
@@ -602,8 +602,8 @@ contains
     ! Shapes
 
     subroutine get_bounds(value, first, last)
-        type(value_t), intent(in)           :: value
-        integer, allocatable, intent(out)   :: first(:), last(:)
+        type(value_t), intent(in)         :: value
+        integer, allocatable, intent(out) :: first(:), last(:)
 
         select case (value%rank)
         case (1)
@@ -699,7 +699,7 @@ contains
             end select
             return
         case default
-            call create(f%type_module//'::'//f%type_name, item, stat=stat)
+            call create(f%type_module // '::' // f%type_name, item, stat=stat)
             if (stat /= META_OK) return
         end select
         ! mold for an empty array: gfortran does not set its type from source
@@ -725,14 +725,14 @@ contains
     ! Bindings of writer and reader
 
     subroutine writer_append(this, text)
-        class(writer), intent(inout)    :: this
-        character(*), intent(in)        :: text
+        class(writer), intent(inout) :: this
+        character(*), intent(in)     :: text
         !private
         character(:), allocatable :: tmp
 
         if (.not. allocated(this%text)) allocate(character(64) :: this%text)
         if (this%length + len(text) > len(this%text)) then
-            allocate(character(2*(this%length + len(text))) :: tmp)
+            allocate(character(2 * (this%length + len(text))) :: tmp)
             tmp(:this%length) = this%text(:this%length)
             call move_alloc(tmp, this%text)
         end if
@@ -755,8 +755,8 @@ contains
 
     !> Whether the next characters are `token`, which is then read.
     logical function reader_accept(this, token) result(res)
-        class(reader), intent(inout)    :: this
-        character(*), intent(in)        :: token
+        class(reader), intent(inout) :: this
+        character(*), intent(in)     :: token
         !private
         integer :: last
 
@@ -768,16 +768,16 @@ contains
     end function
 
     subroutine reader_expect(this, token)
-        class(reader), intent(inout)    :: this
-        character(*), intent(in)        :: token
+        class(reader), intent(inout) :: this
+        character(*), intent(in)     :: token
 
-        if (.not. this%accept(token)) call this%fail('expected "'//token//'"')
+        if (.not. this%accept(token)) call this%fail('expected "' // token // '"')
     end subroutine
 
     !> Records an error at the current position, unless there is one already.
     subroutine reader_fail(this, message)
-        class(reader), intent(inout)    :: this
-        character(*), intent(in)        :: message
+        class(reader), intent(inout) :: this
+        character(*), intent(in)     :: message
         !private
         character(48) :: position
         integer :: i, line, start
@@ -791,7 +791,7 @@ contains
             start = i
         end do
         write(position, '("line ",I0,", column ",I0,": ")') line, this%at - start
-        this%errmsg = trim(position)//' '//message
+        this%errmsg = trim(position) // ' ' // message
     end subroutine
 
     logical function reader_failed(this) result(res)

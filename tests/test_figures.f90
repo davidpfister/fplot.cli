@@ -26,8 +26,9 @@ contains
 
     !> Whether the current figure is drawn the same, byte for byte, once saved, closed and loaded.
     logical function svg_after_reload() result(res)
-        character(*), parameter     :: filepath = 'test_figures.json'
-        character(:), allocatable   :: before, errmsg
+        !private
+        character(*), parameter :: filepath = 'test_figures.json'
+        character(:), allocatable :: before, errmsg
         integer :: unit
 
         before = render_svg()
@@ -46,8 +47,8 @@ contains
 
     !> The error of load_json for a figure with one series.
     function load_error(series) result(res)
-        character(*), intent(in)    :: series
-        character(:), allocatable   :: res
+        character(*), intent(in)  :: series
+        character(:), allocatable :: res
         !private
         character(*), parameter :: filepath = 'test_figures.json'
         integer :: unit
