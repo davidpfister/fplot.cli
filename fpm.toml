@@ -1,58 +1,78 @@
 name = "fplot"
-version = "0.1.0"
-description = "Draws fplotlib figures saved as JSON, and saves them"
+version = "0.3.0"
 license = "MIT"
+maintainer = "David Pfister"
+author = "David Pfister"
+description = "Saves fplotlib figures as JSON and draws them from the command line"
 categories = ["graphics"]
-keywords = ["plotting", "cli", "json", "reflection"]
+keywords = ["plotting", "json", "fplot"]
+homepage = "https://github.com/davidpfister/fplot"
 
 [build]
 auto-executables = false
 auto-tests = false
 auto-examples = false
-module-naming = false
 
-[fortran]
-implicit-typing = false
-implicit-external = false
-source-form = "free"
-
-[library]
-source-dir = "src"
-include-dir = "include"
-
-# app.inc is written with preprocessor macros.
 [preprocess]
 cpp.suffixes = ["F90", "f90"]
 cpp.macros = ["_FPM"]
 
+# The macros of app.inc and assertion.inc expand to lines longer than 132
+# columns, which gfortran accepts by itself only from version 14 on.
+# LFortran does not finish the submodules, nor allocate the left-hand side of
+# an assignment, without its two flags.
+[features]
+needed.gfortran.flags = "-ffree-line-length-none"
+needed.lfortran.flags = "--separate-compilation --realloc-lhs-arrays"
+optimized.gfortran.flags = "-O2 -fno-backtrace"
+optimized.ifx.flags = "-O2"
+optimized.flang.flags = "-O2"
+
+[profiles]
+default = ["needed"]
+release = ["needed", "optimized"]
+
+[library]
+source-dir = "src"
+include-dir = ["include"]
+
+[install]
+library = false
+
+[fortran]
+implicit-external = false
+
 [dependencies]
 fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "a4a6d6bc1415fd110215155b85c75bf54b32873d" }
-metafor = { git = "https://github.com/davidpfister/metafor.f", rev = "60402666f0cc2f974e4ebcd5f901cb7631336dda" }
+metafor = { git = "https://github.com/davidpfister/metafor.f", rev = "2fb4ef9112b8bb500a6f0fec55cb5b408e0f4d88" }
 
 [[executable]]
 name = "fplot"
 source-dir = "app"
 main = "main.f90"
 
-[[test]]
-name = "test_fplot"
-source-dir = "test"
-main = "test_fplot.f90"
-
 [[example]]
 name = "save_figure"
 source-dir = "examples"
 main = "save_figure.f90"
 
-# The macros of app.inc expand to lines longer than 132 columns, which
-# gfortran accepts by itself only from version 14 on. Naming the profiles here
-# replaces the flags fpm gives them, hence the other two features. Without
-# -fno-backtrace, an argument fplotlib refuses prints a page of addresses.
-[features]
-longlines.gfortran.flags = "-ffree-line-length-none"
-optimized.gfortran.flags = "-O2 -fno-backtrace"
-checked.gfortran.flags = "-g -fcheck=bounds -fbacktrace"
+[[test]]
+name = "test_figures"
+source-dir = "tests"
+main = "test_figures.f90"
 
-[profiles]
-debug = ["longlines", "checked"]
-release = ["longlines", "optimized"]
+[[test]]
+name = "test_serializer"
+source-dir = "tests"
+main = "test_serializer.f90"
+
+[[test]]
+name = "test_style"
+source-dir = "tests"
+main = "test_style.f90"
+
+[extra.fortitude.check]
+exclude = ["src/generated"]
+select = ["C", "E", "S"]
+ignore = ["S001", "S061", "C121", "C003", "C072"]
+line-length = 132

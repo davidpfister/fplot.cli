@@ -214,7 +214,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_arrow)))
+                    type is (logical)
                         x%has_arrow = value
                         stat = META_OK
                     end select
@@ -223,7 +223,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%arrow_head)))
+                    type is (logical)
                         x%arrow_head = value
                         stat = META_OK
                     end select
@@ -232,7 +232,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%arrow_color)))
+                    type is (character(len=*))
                         x%arrow_color = value
                         stat = META_OK
                     end select
@@ -277,7 +277,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%color)))
+                    type is (character(len=*))
                         x%color = value
                         stat = META_OK
                     end select
@@ -286,7 +286,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%ha)))
+                    type is (character(len=*))
                         x%ha = value
                         stat = META_OK
                     end select
@@ -295,7 +295,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%va)))
+                    type is (character(len=*))
                         x%va = value
                         stat = META_OK
                     end select
@@ -313,7 +313,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%weight)))
+                    type is (integer)
                         x%weight = value
                         stat = META_OK
                     end select
@@ -322,7 +322,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%slant)))
+                    type is (integer)
                         x%slant = value
                         stat = META_OK
                     end select
@@ -331,7 +331,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%family)))
+                    type is (integer)
                         x%family = value
                         stat = META_OK
                     end select
@@ -340,7 +340,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_box)))
+                    type is (logical)
                         x%has_box = value
                         stat = META_OK
                     end select
@@ -349,7 +349,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%box_fc)))
+                    type is (character(len=*))
                         x%box_fc = value
                         stat = META_OK
                     end select
@@ -358,7 +358,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%box_ec)))
+                    type is (character(len=*))
                         x%box_ec = value
                         stat = META_OK
                     end select
@@ -385,7 +385,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%box_style)))
+                    type is (character(len=*))
                         x%box_style = value
                         stat = META_OK
                     end select
@@ -394,7 +394,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%in_fig)))
+                    type is (logical)
                         x%in_fig = value
                         stat = META_OK
                     end select
@@ -403,7 +403,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%in_axes)))
+                    type is (logical)
                         x%in_axes = value
                         stat = META_OK
                     end select
@@ -412,7 +412,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xform)))
+                    type is (integer)
                         x%xform = value
                         stat = META_OK
                     end select
@@ -421,7 +421,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%clip_on)))
+                    type is (logical)
                         x%clip_on = value
                         stat = META_OK
                     end select
@@ -430,7 +430,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%s)))
+                    type is (character(len=*))
                         x%s = value
                         stat = META_OK
                     end select

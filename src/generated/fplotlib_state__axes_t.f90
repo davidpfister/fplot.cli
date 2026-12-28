@@ -10,6 +10,7 @@ submodule (metafor:registry) mf_fplotlib_state__axes_t
         procedure :: is_type_of
         procedure :: get_field
         procedure :: set_field
+        procedure :: point_element
         procedure :: create_instance
     end type descriptor
 
@@ -457,15 +458,15 @@ contains
             case (1)
                 v%scalar => x%n_series
             case (2)
-                if (allocated(x%series)) v%r1 => x%series
+                if (allocated(x%series)) v%r1(lbound(x%series, 1):) => x%series
             case (3)
                 v%scalar => x%n_texts
             case (4)
-                if (allocated(x%texts)) v%r1 => x%texts
+                if (allocated(x%texts)) v%r1(lbound(x%texts, 1):) => x%texts
             case (5)
                 v%scalar => x%n_textboxes
             case (6)
-                if (allocated(x%textboxes)) v%r1 => x%textboxes
+                if (allocated(x%textboxes)) v%r1(lbound(x%textboxes, 1):) => x%textboxes
             case (7)
                 v%scalar => x%title
             case (8)
@@ -501,17 +502,17 @@ contains
             case (23)
                 v%scalar => x%n_yticks
             case (24)
-                v%r1 => x%xtick_pos
+                v%r1(lbound(x%xtick_pos, 1):) => x%xtick_pos
             case (25)
-                v%r1 => x%ytick_pos
+                v%r1(lbound(x%ytick_pos, 1):) => x%ytick_pos
             case (26)
                 v%scalar => x%n_xminor
             case (27)
                 v%scalar => x%n_yminor
             case (28)
-                v%r1 => x%xminor_pos
+                v%r1(lbound(x%xminor_pos, 1):) => x%xminor_pos
             case (29)
-                v%r1 => x%yminor_pos
+                v%r1(lbound(x%yminor_pos, 1):) => x%yminor_pos
             case (30)
                 v%scalar => x%xtick_prune
             case (31)
@@ -521,9 +522,9 @@ contains
             case (33)
                 v%scalar => x%ytick_labeled
             case (34)
-                v%r1 => x%xtick_lab
+                call mf_point_text(v, x%xtick_lab, lbound(x%xtick_lab), obj, i)
             case (35)
-                v%r1 => x%ytick_lab
+                call mf_point_text(v, x%ytick_lab, lbound(x%ytick_lab), obj, i)
             case (36)
                 v%scalar => x%frame_off
             case (37)
@@ -533,19 +534,19 @@ contains
             case (39)
                 v%scalar => x%n_contours
             case (40)
-                if (allocated(x%contours)) v%r1 => x%contours
+                if (allocated(x%contours)) v%r1(lbound(x%contours, 1):) => x%contours
             case (41)
                 v%scalar => x%cont_labels
             case (42)
                 v%scalar => x%clab_size
             case (43)
-                if (allocated(x%cz)) v%r2 => x%cz
+                if (allocated(x%cz)) v%r2(lbound(x%cz, 1):, lbound(x%cz, 2):) => x%cz
             case (44)
-                if (allocated(x%clev)) v%r1 => x%clev
+                if (allocated(x%clev)) v%r1(lbound(x%clev, 1):) => x%clev
             case (45)
                 v%scalar => x%cont_cmap
             case (46)
-                v%r1 => x%cont_ext
+                v%r1(lbound(x%cont_ext, 1):) => x%cont_ext
             case (47)
                 v%scalar => x%cont_colors
             case (48)
@@ -561,7 +562,7 @@ contains
             case (53)
                 v%scalar => x%has_cmap_src
             case (54)
-                if (allocated(x%img)) v%r2 => x%img
+                if (allocated(x%img)) v%r2(lbound(x%img, 1):, lbound(x%img, 2):) => x%img
             case (55)
                 v%scalar => x%img_cmap
             case (56)
@@ -577,9 +578,9 @@ contains
             case (61)
                 v%scalar => x%img_linthresh
             case (62)
-                if (allocated(x%img_bounds)) v%r1 => x%img_bounds
+                if (allocated(x%img_bounds)) v%r1(lbound(x%img_bounds, 1):) => x%img_bounds
             case (63)
-                v%r1 => x%img_ext
+                v%r1(lbound(x%img_ext, 1):) => x%img_ext
             case (64)
                 v%scalar => x%img_origin_upper
             case (65)
@@ -589,9 +590,9 @@ contains
             case (67)
                 v%scalar => x%cmap_over
             case (68)
-                if (allocated(x%cmap_list)) v%r1 => x%cmap_list
+                if (allocated(x%cmap_list)) call mf_point_text(v, x%cmap_list, lbound(x%cmap_list), obj, i)
             case (69)
-                if (allocated(x%img_rgb)) v%r3 => x%img_rgb
+                if (allocated(x%img_rgb)) v%r3(lbound(x%img_rgb, 1):, lbound(x%img_rgb, 2):, lbound(x%img_rgb, 3):) => x%img_rgb
             case (70)
                 v%scalar => x%has_rgb
             case (71)
@@ -641,9 +642,9 @@ contains
             case (93)
                 v%scalar => x%has_mesh
             case (94)
-                if (allocated(x%mesh_x)) v%r1 => x%mesh_x
+                if (allocated(x%mesh_x)) v%r1(lbound(x%mesh_x, 1):) => x%mesh_x
             case (95)
-                if (allocated(x%mesh_y)) v%r1 => x%mesh_y
+                if (allocated(x%mesh_y)) v%r1(lbound(x%mesh_y, 1):) => x%mesh_y
             case (96)
                 v%scalar => x%xtick_len
             case (97)
@@ -709,11 +710,11 @@ contains
             case (127)
                 v%scalar => x%legend_title
             case (128)
-                v%r1 => x%legend_bbox
+                v%r1(lbound(x%legend_bbox, 1):) => x%legend_bbox
             case (129)
                 v%scalar => x%legend_has_bbox
             case (130)
-                v%r1 => x%spine
+                v%r1(lbound(x%spine, 1):) => x%spine
             case (131)
                 v%scalar => x%share_x
             case (132)
@@ -733,7 +734,7 @@ contains
             case (139)
                 v%scalar => x%n_thetaticks
             case (140)
-                v%r1 => x%thetatick_pos
+                v%r1(lbound(x%thetatick_pos, 1):) => x%thetatick_pos
             case (141)
                 v%scalar => x%rorigin_set
             case (142)
@@ -743,7 +744,7 @@ contains
             case (144)
                 v%scalar => x%inset_of
             case (145)
-                v%r1 => x%inset_rect
+                v%r1(lbound(x%inset_rect, 1):) => x%inset_rect
             case (146)
                 v%scalar => x%sec_of
             case (147)
@@ -767,27 +768,27 @@ contains
             case (156)
                 v%scalar => x%yroom_set
             case (157)
-                v%r1 => x%yroom
+                v%r1(lbound(x%yroom, 1):) => x%yroom
             case (158)
                 v%scalar => x%has_table
             case (159)
-                if (allocated(x%tbl_cells)) v%r2 => x%tbl_cells
+                if (allocated(x%tbl_cells)) call mf_point_text(v, x%tbl_cells, lbound(x%tbl_cells), obj, i)
             case (160)
-                if (allocated(x%tbl_col)) v%r1 => x%tbl_col
+                if (allocated(x%tbl_col)) call mf_point_text(v, x%tbl_col, lbound(x%tbl_col), obj, i)
             case (161)
-                if (allocated(x%tbl_row)) v%r1 => x%tbl_row
+                if (allocated(x%tbl_row)) call mf_point_text(v, x%tbl_row, lbound(x%tbl_row), obj, i)
             case (162)
-                if (allocated(x%tbl_w)) v%r1 => x%tbl_w
+                if (allocated(x%tbl_w)) v%r1(lbound(x%tbl_w, 1):) => x%tbl_w
             case (163)
                 v%scalar => x%tbl_size
             case (164)
                 v%scalar => x%tbl_loc
             case (165)
-                if (allocated(x%hstack)) v%r1 => x%hstack
+                if (allocated(x%hstack)) v%r1(lbound(x%hstack, 1):) => x%hstack
             case (166)
                 v%scalar => x%xroom_set
             case (167)
-                v%r1 => x%xroom
+                v%r1(lbound(x%xroom, 1):) => x%xroom
             case (168)
                 v%scalar => x%room_sticks
             case (169)
@@ -880,7 +881,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_series)))
+                    type is (integer)
                         x%n_series = value
                         stat = META_OK
                     end select
@@ -898,7 +899,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_texts)))
+                    type is (integer)
                         x%n_texts = value
                         stat = META_OK
                     end select
@@ -916,7 +917,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_textboxes)))
+                    type is (integer)
                         x%n_textboxes = value
                         stat = META_OK
                     end select
@@ -934,7 +935,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%title)))
+                    type is (character(len=*))
                         x%title = value
                         stat = META_OK
                     end select
@@ -943,7 +944,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%xlabel)))
+                    type is (character(len=*))
                         x%xlabel = value
                         stat = META_OK
                     end select
@@ -952,7 +953,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%ylabel)))
+                    type is (character(len=*))
                         x%ylabel = value
                         stat = META_OK
                     end select
@@ -961,7 +962,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%grid_on)))
+                    type is (logical)
                         x%grid_on = value
                         stat = META_OK
                     end select
@@ -970,7 +971,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%facecolor)))
+                    type is (character(len=*))
                         x%facecolor = value
                         stat = META_OK
                     end select
@@ -988,7 +989,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%grid_axis)))
+                    type is (character(len=*))
                         x%grid_axis = value
                         stat = META_OK
                     end select
@@ -997,7 +998,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%grid_which)))
+                    type is (character(len=*))
                         x%grid_which = value
                         stat = META_OK
                     end select
@@ -1006,7 +1007,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%grid_color)))
+                    type is (character(len=*))
                         x%grid_color = value
                         stat = META_OK
                     end select
@@ -1015,7 +1016,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%grid_ls)))
+                    type is (integer)
                         x%grid_ls = value
                         stat = META_OK
                     end select
@@ -1042,7 +1043,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%legend_on)))
+                    type is (logical)
                         x%legend_on = value
                         stat = META_OK
                     end select
@@ -1051,7 +1052,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%legend_loc)))
+                    type is (character(len=*))
                         x%legend_loc = value
                         stat = META_OK
                     end select
@@ -1060,7 +1061,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%minor_ticks)))
+                    type is (logical)
                         x%minor_ticks = value
                         stat = META_OK
                     end select
@@ -1069,7 +1070,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_xticks)))
+                    type is (integer)
                         x%n_xticks = value
                         stat = META_OK
                     end select
@@ -1078,7 +1079,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_yticks)))
+                    type is (integer)
                         x%n_yticks = value
                         stat = META_OK
                     end select
@@ -1109,7 +1110,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_xminor)))
+                    type is (integer)
                         x%n_xminor = value
                         stat = META_OK
                     end select
@@ -1118,7 +1119,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_yminor)))
+                    type is (integer)
                         x%n_yminor = value
                         stat = META_OK
                     end select
@@ -1149,7 +1150,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%xtick_prune)))
+                    type is (character(len=*))
                         x%xtick_prune = value
                         stat = META_OK
                     end select
@@ -1158,7 +1159,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%ytick_prune)))
+                    type is (character(len=*))
                         x%ytick_prune = value
                         stat = META_OK
                     end select
@@ -1167,7 +1168,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xtick_labeled)))
+                    type is (logical)
                         x%xtick_labeled = value
                         stat = META_OK
                     end select
@@ -1176,7 +1177,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%ytick_labeled)))
+                    type is (logical)
                         x%ytick_labeled = value
                         stat = META_OK
                     end select
@@ -1184,30 +1185,18 @@ contains
             case (34)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%xtick_lab)))
-                        if (all(shape(value) == shape(x%xtick_lab))) then
-                            call mf_s_xtick_lab(x, value)
-                            stat = META_OK
-                        end if
-                    end select
+                    call mf_s_xtick_lab(x, value, stat)
                 end select
             case (35)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%ytick_lab)))
-                        if (all(shape(value) == shape(x%ytick_lab))) then
-                            call mf_s_ytick_lab(x, value)
-                            stat = META_OK
-                        end if
-                    end select
+                    call mf_s_ytick_lab(x, value, stat)
                 end select
             case (36)
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%frame_off)))
+                    type is (logical)
                         x%frame_off = value
                         stat = META_OK
                     end select
@@ -1216,7 +1205,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_cont)))
+                    type is (logical)
                         x%has_cont = value
                         stat = META_OK
                     end select
@@ -1225,7 +1214,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%cont_filled)))
+                    type is (logical)
                         x%cont_filled = value
                         stat = META_OK
                     end select
@@ -1234,7 +1223,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_contours)))
+                    type is (integer)
                         x%n_contours = value
                         stat = META_OK
                     end select
@@ -1252,7 +1241,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%cont_labels)))
+                    type is (logical)
                         x%cont_labels = value
                         stat = META_OK
                     end select
@@ -1288,7 +1277,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%cont_cmap)))
+                    type is (integer)
                         x%cont_cmap = value
                         stat = META_OK
                     end select
@@ -1308,7 +1297,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%cont_colors)))
+                    type is (character(len=*))
                         x%cont_colors = value
                         stat = META_OK
                     end select
@@ -1317,7 +1306,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%cont_linestyle)))
+                    type is (integer)
                         x%cont_linestyle = value
                         stat = META_OK
                     end select
@@ -1335,7 +1324,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%tight_lim)))
+                    type is (logical)
                         x%tight_lim = value
                         stat = META_OK
                     end select
@@ -1344,7 +1333,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_img)))
+                    type is (logical)
                         x%has_img = value
                         stat = META_OK
                     end select
@@ -1353,7 +1342,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%img_bilinear)))
+                    type is (logical)
                         x%img_bilinear = value
                         stat = META_OK
                     end select
@@ -1362,7 +1351,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_cmap_src)))
+                    type is (logical)
                         x%has_cmap_src = value
                         stat = META_OK
                     end select
@@ -1380,7 +1369,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%img_cmap)))
+                    type is (integer)
                         x%img_cmap = value
                         stat = META_OK
                     end select
@@ -1407,7 +1396,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%img_norm)))
+                    type is (integer)
                         x%img_norm = value
                         stat = META_OK
                     end select
@@ -1463,7 +1452,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%img_origin_upper)))
+                    type is (logical)
                         x%img_origin_upper = value
                         stat = META_OK
                     end select
@@ -1472,7 +1461,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%cmap_bad)))
+                    type is (character(len=*))
                         x%cmap_bad = value
                         stat = META_OK
                     end select
@@ -1481,7 +1470,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%cmap_under)))
+                    type is (character(len=*))
                         x%cmap_under = value
                         stat = META_OK
                     end select
@@ -1490,7 +1479,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%cmap_over)))
+                    type is (character(len=*))
                         x%cmap_over = value
                         stat = META_OK
                     end select
@@ -1498,11 +1487,7 @@ contains
             case (68)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%cmap_list)))
-                        call mf_s_cmap_list(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_cmap_list(x, value, stat)
                 end select
             case (69)
                 select rank (value)
@@ -1517,7 +1502,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_rgb)))
+                    type is (logical)
                         x%has_rgb = value
                         stat = META_OK
                     end select
@@ -1526,7 +1511,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%g_row)))
+                    type is (integer)
                         x%g_row = value
                         stat = META_OK
                     end select
@@ -1535,7 +1520,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%g_col)))
+                    type is (integer)
                         x%g_col = value
                         stat = META_OK
                     end select
@@ -1544,7 +1529,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%g_rowspan)))
+                    type is (integer)
                         x%g_rowspan = value
                         stat = META_OK
                     end select
@@ -1553,7 +1538,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%g_colspan)))
+                    type is (integer)
                         x%g_colspan = value
                         stat = META_OK
                     end select
@@ -1562,7 +1547,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%x_date)))
+                    type is (logical)
                         x%x_date = value
                         stat = META_OK
                     end select
@@ -1571,7 +1556,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%y_date)))
+                    type is (logical)
                         x%y_date = value
                         stat = META_OK
                     end select
@@ -1580,7 +1565,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xfmt_style)))
+                    type is (integer)
                         x%xfmt_style = value
                         stat = META_OK
                     end select
@@ -1589,7 +1574,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%yfmt_style)))
+                    type is (integer)
                         x%yfmt_style = value
                         stat = META_OK
                     end select
@@ -1598,7 +1583,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xfmt_dec)))
+                    type is (integer)
                         x%xfmt_dec = value
                         stat = META_OK
                     end select
@@ -1607,7 +1592,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%yfmt_dec)))
+                    type is (integer)
                         x%yfmt_dec = value
                         stat = META_OK
                     end select
@@ -1634,7 +1619,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%x_use_offset)))
+                    type is (logical)
                         x%x_use_offset = value
                         stat = META_OK
                     end select
@@ -1643,7 +1628,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%y_use_offset)))
+                    type is (logical)
                         x%y_use_offset = value
                         stat = META_OK
                     end select
@@ -1652,7 +1637,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%x_scilo)))
+                    type is (integer)
                         x%x_scilo = value
                         stat = META_OK
                     end select
@@ -1661,7 +1646,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%x_scihi)))
+                    type is (integer)
                         x%x_scihi = value
                         stat = META_OK
                     end select
@@ -1670,7 +1655,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%y_scilo)))
+                    type is (integer)
                         x%y_scilo = value
                         stat = META_OK
                     end select
@@ -1679,7 +1664,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%y_scihi)))
+                    type is (integer)
                         x%y_scihi = value
                         stat = META_OK
                     end select
@@ -1706,7 +1691,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xtick_nbins)))
+                    type is (integer)
                         x%xtick_nbins = value
                         stat = META_OK
                     end select
@@ -1715,7 +1700,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%ytick_nbins)))
+                    type is (integer)
                         x%ytick_nbins = value
                         stat = META_OK
                     end select
@@ -1724,7 +1709,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_mesh)))
+                    type is (logical)
                         x%has_mesh = value
                         stat = META_OK
                     end select
@@ -1841,7 +1826,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%xtick_color)))
+                    type is (character(len=*))
                         x%xtick_color = value
                         stat = META_OK
                     end select
@@ -1850,7 +1835,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%ytick_color)))
+                    type is (character(len=*))
                         x%ytick_color = value
                         stat = META_OK
                     end select
@@ -1895,7 +1880,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%title_loc)))
+                    type is (character(len=*))
                         x%title_loc = value
                         stat = META_OK
                     end select
@@ -1922,7 +1907,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%axisbelow)))
+                    type is (logical)
                         x%axisbelow = value
                         stat = META_OK
                     end select
@@ -1931,7 +1916,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xtick_maxn)))
+                    type is (logical)
                         x%xtick_maxn = value
                         stat = META_OK
                     end select
@@ -1940,7 +1925,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%ytick_maxn)))
+                    type is (logical)
                         x%ytick_maxn = value
                         stat = META_OK
                     end select
@@ -1949,7 +1934,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%title_w)))
+                    type is (integer)
                         x%title_w = value
                         stat = META_OK
                     end select
@@ -1958,7 +1943,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%title_sl)))
+                    type is (integer)
                         x%title_sl = value
                         stat = META_OK
                     end select
@@ -1967,7 +1952,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xlabel_w)))
+                    type is (integer)
                         x%xlabel_w = value
                         stat = META_OK
                     end select
@@ -1976,7 +1961,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%xlabel_sl)))
+                    type is (integer)
                         x%xlabel_sl = value
                         stat = META_OK
                     end select
@@ -1985,7 +1970,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%ylabel_w)))
+                    type is (integer)
                         x%ylabel_w = value
                         stat = META_OK
                     end select
@@ -1994,7 +1979,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%ylabel_sl)))
+                    type is (integer)
                         x%ylabel_sl = value
                         stat = META_OK
                     end select
@@ -2012,7 +1997,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%legend_ncol)))
+                    type is (integer)
                         x%legend_ncol = value
                         stat = META_OK
                     end select
@@ -2021,7 +2006,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%legend_frame)))
+                    type is (logical)
                         x%legend_frame = value
                         stat = META_OK
                     end select
@@ -2030,7 +2015,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%legend_title)))
+                    type is (character(len=*))
                         x%legend_title = value
                         stat = META_OK
                     end select
@@ -2050,7 +2035,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%legend_has_bbox)))
+                    type is (logical)
                         x%legend_has_bbox = value
                         stat = META_OK
                     end select
@@ -2059,7 +2044,7 @@ contains
                 select rank (value)
                 rank (1)
                     select type (value)
-                    type is (logical(kind(x%spine)))
+                    type is (logical)
                         if (all(shape(value) == shape(x%spine))) then
                             x%spine = value
                             stat = META_OK
@@ -2070,7 +2055,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%share_x)))
+                    type is (integer)
                         x%share_x = value
                         stat = META_OK
                     end select
@@ -2079,7 +2064,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%share_y)))
+                    type is (integer)
                         x%share_y = value
                         stat = META_OK
                     end select
@@ -2088,7 +2073,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%polar)))
+                    type is (logical)
                         x%polar = value
                         stat = META_OK
                     end select
@@ -2115,7 +2100,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%thetalim_set)))
+                    type is (logical)
                         x%thetalim_set = value
                         stat = META_OK
                     end select
@@ -2142,7 +2127,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_thetaticks)))
+                    type is (integer)
                         x%n_thetaticks = value
                         stat = META_OK
                     end select
@@ -2162,7 +2147,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%rorigin_set)))
+                    type is (logical)
                         x%rorigin_set = value
                         stat = META_OK
                     end select
@@ -2180,7 +2165,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%fixed_pos)))
+                    type is (logical)
                         x%fixed_pos = value
                         stat = META_OK
                     end select
@@ -2189,7 +2174,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%inset_of)))
+                    type is (integer)
                         x%inset_of = value
                         stat = META_OK
                     end select
@@ -2209,7 +2194,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%sec_of)))
+                    type is (integer)
                         x%sec_of = value
                         stat = META_OK
                     end select
@@ -2218,7 +2203,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%sec_is_x)))
+                    type is (logical)
                         x%sec_is_x = value
                         stat = META_OK
                     end select
@@ -2245,7 +2230,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%link_x)))
+                    type is (integer)
                         x%link_x = value
                         stat = META_OK
                     end select
@@ -2254,7 +2239,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%link_y)))
+                    type is (integer)
                         x%link_y = value
                         stat = META_OK
                     end select
@@ -2263,7 +2248,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xticklabels_off)))
+                    type is (logical)
                         x%xticklabels_off = value
                         stat = META_OK
                     end select
@@ -2272,7 +2257,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%yticklabels_off)))
+                    type is (logical)
                         x%yticklabels_off = value
                         stat = META_OK
                     end select
@@ -2281,7 +2266,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%y_right)))
+                    type is (logical)
                         x%y_right = value
                         stat = META_OK
                     end select
@@ -2290,7 +2275,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%x_top)))
+                    type is (logical)
                         x%x_top = value
                         stat = META_OK
                     end select
@@ -2299,7 +2284,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%yroom_set)))
+                    type is (logical)
                         x%yroom_set = value
                         stat = META_OK
                     end select
@@ -2319,7 +2304,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%has_table)))
+                    type is (logical)
                         x%has_table = value
                         stat = META_OK
                     end select
@@ -2327,29 +2312,17 @@ contains
             case (159)
                 select rank (value)
                 rank (2)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%tbl_cells)))
-                        call mf_s_tbl_cells(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_tbl_cells(x, value, stat)
                 end select
             case (160)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%tbl_col)))
-                        call mf_s_tbl_col(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_tbl_col(x, value, stat)
                 end select
             case (161)
                 select rank (value)
                 rank (1)
-                    select type (value)
-                    type is (character(len=*, kind=kind(x%tbl_row)))
-                        call mf_s_tbl_row(x, value)
-                        stat = META_OK
-                    end select
+                    call mf_s_tbl_row(x, value, stat)
                 end select
             case (162)
                 select rank (value)
@@ -2373,7 +2346,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%tbl_loc)))
+                    type is (character(len=*))
                         x%tbl_loc = value
                         stat = META_OK
                     end select
@@ -2391,7 +2364,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xroom_set)))
+                    type is (logical)
                         x%xroom_set = value
                         stat = META_OK
                     end select
@@ -2411,7 +2384,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%room_sticks)))
+                    type is (logical)
                         x%room_sticks = value
                         stat = META_OK
                     end select
@@ -2420,7 +2393,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%is3d)))
+                    type is (logical)
                         x%is3d = value
                         stat = META_OK
                     end select
@@ -2447,7 +2420,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%zlim_set)))
+                    type is (logical)
                         x%zlim_set = value
                         stat = META_OK
                     end select
@@ -2474,7 +2447,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%zlabel)))
+                    type is (character(len=*))
                         x%zlabel = value
                         stat = META_OK
                     end select
@@ -2483,7 +2456,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xaxis_off)))
+                    type is (logical)
                         x%xaxis_off = value
                         stat = META_OK
                     end select
@@ -2492,7 +2465,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%yaxis_off)))
+                    type is (logical)
                         x%yaxis_off = value
                         stat = META_OK
                     end select
@@ -2501,7 +2474,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%patch_off)))
+                    type is (logical)
                         x%patch_off = value
                         stat = META_OK
                     end select
@@ -2519,7 +2492,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%aspect_datalim)))
+                    type is (logical)
                         x%aspect_datalim = value
                         stat = META_OK
                     end select
@@ -2546,7 +2519,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%cbar_on)))
+                    type is (logical)
                         x%cbar_on = value
                         stat = META_OK
                     end select
@@ -2555,7 +2528,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%cbar_horiz)))
+                    type is (logical)
                         x%cbar_horiz = value
                         stat = META_OK
                     end select
@@ -2600,7 +2573,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%cbar_label)))
+                    type is (character(len=*))
                         x%cbar_label = value
                         stat = META_OK
                     end select
@@ -2627,7 +2600,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%x_inv)))
+                    type is (logical)
                         x%x_inv = value
                         stat = META_OK
                     end select
@@ -2636,7 +2609,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%y_inv)))
+                    type is (logical)
                         x%y_inv = value
                         stat = META_OK
                     end select
@@ -2645,7 +2618,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%xlim_set)))
+                    type is (logical)
                         x%xlim_set = value
                         stat = META_OK
                     end select
@@ -2654,7 +2627,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%ylim_set)))
+                    type is (logical)
                         x%ylim_set = value
                         stat = META_OK
                     end select
@@ -2699,7 +2672,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%color_cycle)))
+                    type is (integer)
                         x%color_cycle = value
                         stat = META_OK
                     end select
@@ -2745,58 +2718,145 @@ contains
     end subroutine set_field
 
     ! Component xtick_lab.
-    subroutine mf_s_xtick_lab(x, value)
+    subroutine mf_s_xtick_lab(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%xtick_lab)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%xtick_lab)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%xtick_lab = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            if (any(shape(value) /= shape(x%xtick_lab))) return
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%xtick_lab = t
+        end subroutine copy
     end subroutine mf_s_xtick_lab
 
     ! Component ytick_lab.
-    subroutine mf_s_ytick_lab(x, value)
+    subroutine mf_s_ytick_lab(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%ytick_lab)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%ytick_lab)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%ytick_lab = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            if (any(shape(value) /= shape(x%ytick_lab))) return
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%ytick_lab = t
+        end subroutine copy
     end subroutine mf_s_ytick_lab
 
     ! Component cmap_list.
-    subroutine mf_s_cmap_list(x, value)
+    subroutine mf_s_cmap_list(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%cmap_list)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%cmap_list)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%cmap_list = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%cmap_list = t
+        end subroutine copy
     end subroutine mf_s_cmap_list
 
     ! Component tbl_cells.
-    subroutine mf_s_tbl_cells(x, value)
+    subroutine mf_s_tbl_cells(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%tbl_cells)), intent(in) :: value(:, :)
-        character(len=len(value), kind=kind(x%tbl_cells)), allocatable :: t(:, :)
-        allocate (t, source=value)
-        x%tbl_cells = t
+        class(*), intent(in) :: value(:, :)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:, :)
+            character(len=len(value)), allocatable :: t(:, :)
+            allocate (t, source=value)
+            x%tbl_cells = t
+        end subroutine copy
     end subroutine mf_s_tbl_cells
 
     ! Component tbl_col.
-    subroutine mf_s_tbl_col(x, value)
+    subroutine mf_s_tbl_col(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%tbl_col)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%tbl_col)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%tbl_col = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%tbl_col = t
+        end subroutine copy
     end subroutine mf_s_tbl_col
 
     ! Component tbl_row.
-    subroutine mf_s_tbl_row(x, value)
+    subroutine mf_s_tbl_row(x, value, stat)
         type(mf_t), intent(inout) :: x
-        character(len=*, kind=kind(x%tbl_row)), intent(in) :: value(:)
-        character(len=len(value), kind=kind(x%tbl_row)), allocatable :: t(:)
-        allocate (t, source=value)
-        x%tbl_row = t
+        class(*), intent(in) :: value(:)
+        integer, intent(inout) :: stat
+        select type (value)
+        type is (character(len=*))
+            call copy(value)
+            stat = META_OK
+        end select
+    contains
+        subroutine copy(value)
+            character(len=*), intent(in) :: value(:)
+            character(len=len(value)), allocatable :: t(:)
+            allocate (t, source=value)
+            x%tbl_row = t
+        end subroutine copy
     end subroutine mf_s_tbl_row
+
+    subroutine point_element(self, obj, i, at, p)
+        class(descriptor), intent(in) :: self
+        class(*), intent(in), target :: obj
+        integer, intent(in) :: i, at(:)
+        class(*), pointer, intent(out) :: p
+        p => null()
+        select type (x => obj)
+        type is (mf_t)
+            select case (i)
+            case (34)
+                call mf_point_element(x%xtick_lab(at(1)), p)
+            case (35)
+                call mf_point_element(x%ytick_lab(at(1)), p)
+            case (68)
+                call mf_point_element(x%cmap_list(at(1)), p)
+            case (159)
+                call mf_point_element(x%tbl_cells(at(1), at(2)), p)
+            case (160)
+                call mf_point_element(x%tbl_col(at(1)), p)
+            case (161)
+                call mf_point_element(x%tbl_row(at(1)), p)
+            end select
+        end select
+    end subroutine point_element
 
     subroutine create_instance(self, args, res, stat)
         class(descriptor), intent(in) :: self

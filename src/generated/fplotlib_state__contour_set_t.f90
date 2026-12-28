@@ -63,13 +63,13 @@ contains
             case (1)
                 v%scalar => x%filled
             case (2)
-                if (allocated(x%z)) v%r2 => x%z
+                if (allocated(x%z)) v%r2(lbound(x%z, 1):, lbound(x%z, 2):) => x%z
             case (3)
-                if (allocated(x%levels)) v%r1 => x%levels
+                if (allocated(x%levels)) v%r1(lbound(x%levels, 1):) => x%levels
             case (4)
                 v%scalar => x%cmap
             case (5)
-                v%r1 => x%extent
+                v%r1(lbound(x%extent, 1):) => x%extent
             case (6)
                 v%scalar => x%colors
             case (7)
@@ -94,7 +94,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%filled)))
+                    type is (logical)
                         x%filled = value
                         stat = META_OK
                     end select
@@ -121,7 +121,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%cmap)))
+                    type is (integer)
                         x%cmap = value
                         stat = META_OK
                     end select
@@ -141,7 +141,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%colors)))
+                    type is (character(len=*))
                         x%colors = value
                         stat = META_OK
                     end select
@@ -150,7 +150,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%linestyle)))
+                    type is (integer)
                         x%linestyle = value
                         stat = META_OK
                     end select

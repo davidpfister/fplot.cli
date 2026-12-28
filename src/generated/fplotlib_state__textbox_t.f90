@@ -211,7 +211,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%coords)))
+                    type is (character(len=*))
                         x%coords = value
                         stat = META_OK
                     end select
@@ -220,7 +220,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%ha)))
+                    type is (character(len=*))
                         x%ha = value
                         stat = META_OK
                     end select
@@ -229,7 +229,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%va)))
+                    type is (character(len=*))
                         x%va = value
                         stat = META_OK
                     end select
@@ -238,7 +238,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%align)))
+                    type is (character(len=*))
                         x%align = value
                         stat = META_OK
                     end select
@@ -247,7 +247,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%color)))
+                    type is (character(len=*))
                         x%color = value
                         stat = META_OK
                     end select
@@ -256,7 +256,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%facecolor)))
+                    type is (character(len=*))
                         x%facecolor = value
                         stat = META_OK
                     end select
@@ -265,7 +265,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%edgecolor)))
+                    type is (character(len=*))
                         x%edgecolor = value
                         stat = META_OK
                     end select
@@ -274,7 +274,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%text)))
+                    type is (character(len=*))
                         x%text = value
                         stat = META_OK
                     end select

@@ -135,7 +135,7 @@ contains
             case (18)
                 v%scalar => x%suptitle_sl
             case (19)
-                if (allocated(x%ax)) v%r1 => x%ax
+                if (allocated(x%ax)) v%r1(lbound(x%ax, 1):) => x%ax
             case (20)
                 v%scalar => x%n_ax
             case (21)
@@ -149,9 +149,9 @@ contains
             case (25)
                 v%scalar => x%constrained
             case (26)
-                v%r1 => x%wratio
+                v%r1(lbound(x%wratio, 1):) => x%wratio
             case (27)
-                v%r1 => x%hratio
+                v%r1(lbound(x%hratio, 1):) => x%hratio
             end select
         end select
     end function get_field
@@ -170,7 +170,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%live)))
+                    type is (logical)
                         x%live = value
                         stat = META_OK
                     end select
@@ -260,7 +260,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (character(len=*, kind=kind(x%suptitle)))
+                    type is (character(len=*))
                         x%suptitle = value
                         stat = META_OK
                     end select
@@ -314,7 +314,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%suptitle_w)))
+                    type is (integer)
                         x%suptitle_w = value
                         stat = META_OK
                     end select
@@ -323,7 +323,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%suptitle_sl)))
+                    type is (integer)
                         x%suptitle_sl = value
                         stat = META_OK
                     end select
@@ -341,7 +341,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%n_ax)))
+                    type is (integer)
                         x%n_ax = value
                         stat = META_OK
                     end select
@@ -350,7 +350,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%cur_i)))
+                    type is (integer)
                         x%cur_i = value
                         stat = META_OK
                     end select
@@ -359,7 +359,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%grid_m)))
+                    type is (integer)
                         x%grid_m = value
                         stat = META_OK
                     end select
@@ -368,7 +368,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (integer(kind(x%grid_n)))
+                    type is (integer)
                         x%grid_n = value
                         stat = META_OK
                     end select
@@ -377,7 +377,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%sparse)))
+                    type is (logical)
                         x%sparse = value
                         stat = META_OK
                     end select
@@ -386,7 +386,7 @@ contains
                 select rank (value)
                 rank (0)
                     select type (value)
-                    type is (logical(kind(x%constrained)))
+                    type is (logical)
                         x%constrained = value
                         stat = META_OK
                     end select

@@ -38,8 +38,6 @@
       "xlabel": "x",
       "grid_on": true,
       "legend_on": true,
-      "xsc": {},
-      "ysc": {},
       "color_cycle": 2,
       "bottom": 0.10999999999999999
     }

@@ -26,12 +26,18 @@ submodule (metafor) registry
         module function mf_make_fplotlib_state__figure_t() result(d)
             class(type_descriptor), allocatable :: d
         end function mf_make_fplotlib_state__figure_t
+        module function mf_make_fplot_style__style_t() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_fplot_style__style_t
+        module function mf_make_fplot_style__styled_figure_t() result(d)
+            class(type_descriptor), allocatable :: d
+        end function mf_make_fplot_style__styled_figure_t
     end interface
 
 contains
 
     module procedure register_types
-        allocate (table(7))
+        allocate (table(9))
         allocate (table(1)%d, source=mf_make_fplotlib_scale__scale_t())
         allocate (table(2)%d, source=mf_make_fplotlib_state__series_t())
         allocate (table(3)%d, source=mf_make_fplotlib_state__text_t())
@@ -39,6 +45,8 @@ contains
         allocate (table(5)%d, source=mf_make_fplotlib_state__contour_set_t())
         allocate (table(6)%d, source=mf_make_fplotlib_state__axes_t())
         allocate (table(7)%d, source=mf_make_fplotlib_state__figure_t())
+        allocate (table(8)%d, source=mf_make_fplot_style__style_t())
+        allocate (table(9)%d, source=mf_make_fplot_style__styled_figure_t())
     end procedure register_types
 
 end submodule registry

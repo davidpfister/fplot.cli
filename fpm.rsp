@@ -1,7 +1,22 @@
-# fpm @generate   writes src/generated from the source of fplotlib that fpm has
-#                 fetched (build once first). Needed only when the version of
-#                 fplotlib in fpm.toml changes. metafor must be on the PATH.
+@prettify
+system codee format ./src
+system fortitude check ./src --fix
+option run --list
+
+@clean
+option clean --all
+
+@build
+option build
 
 @generate
-system metafor -o src/generated --include fplotlib_state::* --include fplotlib_scale::scale_t --exclude *::stream_t --exclude *::tickfmt_t build/dependencies/fplotlib/src
-options build --profile release
+system metafor -o src/generated --include fplotlib_state::* --include fplotlib_scale::scale_t --exclude *::stream_t --exclude *::tickfmt_t --include fplot_style::* build/dependencies/fplotlib/src src/style.f90
+option build
+
+@test
+options test --flag "-g -fcheck=all -fbacktrace"
+
+@doc
+system cd ./.dox && doxygen ./Doxyfile.in
+system powershell ./tools/Fix-Doxygen.ps1 -Path "./docs"
+option run --list
