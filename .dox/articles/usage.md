@@ -44,7 +44,7 @@ if (len(errmsg) == 0) call savefig('wave.pdf')
 
 ## Writing a figure by hand
 
-Only what differs from the default values is needed:
+Only what differs from the default values is needed. The page @ref json_format describes all the members, with examples:
 
 @code{.json}
 {"ax": [{"title": "By hand", "legend_on": true, "series": [
